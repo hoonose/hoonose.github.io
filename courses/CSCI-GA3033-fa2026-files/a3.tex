@@ -178,10 +178,9 @@ frametitlebelowskip=1pt
 
 \begin{document}
 \begin{center}
-\red{\textbf{This assignment is a work in progress and will be updated.}}
 \end{center}
 \begin{center}
-\large{\textbf{CSCI-GA 3033: Honors Machine Learning} \\ Assignment 3 (Draft)\\ Due: December 7, 2026.\\ Submit on Gradescope.}
+\large{\textbf{CSCI-GA 3033: Honors Machine Learning} \\ Assignment 3 \\ Due: December 7, 2026.\\ Submit on Gradescope.}
 \end{center}
 \begin{center}
 Submit your writeup in pdf and all source code in a zip file (with proper documentation). Write a script for each programming exercise so that the TAs can easily run and verify your results. Make sure your code runs!
@@ -289,4 +288,116 @@ Submit your writeup in pdf and all source code in a zip file (with proper docume
   \end{enumerate}
 
 \end{exercise}
+
+\newpage
+\begin{exercise}[Reinforcement Learning in Gridworld (8 pts)]
+\emph{AI disclosure: AI was used for writing the code and prose in this PDF. I came up with the problem ideas and edited prose in the PDF and code comments.}
+
+In this exercise, you will first plan using a known environment, then learn
+from experience, and finally investigate exploration and learning rates. Use Python with NumPy, matplotlib, and Pillow:
+\begin{verbatim}
+python3 -m pip install -r gridworld-requirements.txt
+\end{verbatim}
+The supplied files are \texttt{gridworld.py},
+\texttt{gridworld\_plotting.py}, and \texttt{gridworld\_experiments.py}.
+The environment, experiment runner, and plotting code are provided.
+Read the function descriptions in \texttt{gridworld.py}; implement only the
+functions specified below.
+
+In Gridworld, the agent navigates a grid, featuring empty tiles and walls. 
+Two empty tiles are marked with S (the start state) and G (the goal). In 
+our case, we consider a fixed $5 \times 5$ grid. At each time step, the 
+agent can choose to move up, right, down, or left onto an empty tile. 
+If a move is attempted onto a wall or out of bounds, then the agent 
+stays in place. Every attempted move has reward $-1$, including the move
+into the goal $G$. Each episode ends at the goal or after 100 attempted
+moves. We will use the following default values: $\gamma=0.95, \alpha=0.3, 
+\varepsilon=0.2$, and 600 training episodes. 
+
+%The algorithms optimize discounted return. The plotted performance measure
+%is the \emph{undiscounted} sum of rewards, including unsuccessful rollouts
+%capped at 100 steps. For the deterministic grid, both objectives favor a
+%shortest route: the optimal route from S takes 10 moves, with undiscounted
+%return $-10$. Evaluation follows a frozen greedy policy and never updates Q.
+
+\begin{enumerate}[label=\alph*)]
+\item \textbf{Value iteration and evaluation (3 pts).}
+Implement \texttt{value\_iteration} and \texttt{evaluate}.
+Use the Bellman optimality equation to update $Q$. 
+Ensure updates are \emph{synchronous}: every update in a sweep must
+use values from the previous sweep. 
+For the evaluate procedure, follow the greedy policy with deterministic tie-breaking
+and do not modify Q. Return the undiscounted total reward, the full path
+(including the initial state and failed moves), and whether the goal was
+reached. Stop at the goal or the step limit. Run:
+\begin{verbatim}
+python3 gridworld.py --method value_iteration
+\end{verbatim}
+Include the generated learning curves and policy snapshots. Report the
+number of sweeps until convergence and the final greedy path length.
+The supplied
+\texttt{shortest\_distances} function is a reporting benchmark; do not use it
+to implement either algorithm.
+
+\ans{}
+
+\item \textbf{Q-learning (3 pts).}
+Since the environment is completely known to the agent, value iteration was 
+sufficient to find the optimal policy. Nonetheless, we will implement Q-learning
+to also find an optimal policy. While unnecessary for this particular setting,
+the same approach would also work while only observing the dynamics. 
+
+Implement \texttt{epsilon\_greedy}, \texttt{q\_learning\_update}, and
+\texttt{train\_episode}. Your learning algorithm should use sampled
+transitions, without calling value iteration or inspecting the map to plan
+a route. 
+Run:
+\begin{verbatim}
+python3 gridworld.py --method q_learning
+\end{verbatim}
+Include the learning curves and policy snapshots, and report the final
+greedy path length. Compare the final policy with Part (a); different
+shortest routes are equally valid. Explain why training returns can remain
+worse than greedy evaluation returns even after an optimal policy is
+learned. Also explain why a planning sweep and a training episode are
+different units of work.
+
+\ans{}
+
+\item \textbf{Experiments (2 pts; 1 pt each).}
+Use the provided runner to change one parameter at a time. All other
+parameters remain at their defaults, and each setting is trained from
+scratch with seeds 0, 1, and 2:
+\begin{verbatim}
+python3 gridworld_experiments.py --experiment all
+\end{verbatim}
+You may instead run \texttt{--experiment epsilon} or
+\texttt{--experiment alpha} separately.
+For each study, include its comparison plot and report the mean final
+greedy evaluation return across the three training seeds, its standard
+deviation across seeds, and the mean success rate. The runner saves these
+quantities in CSV files. Give a short explanation of the observed behavior,
+and any/all trends you observe here. 
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Exploration:} compare $\varepsilon \in \{0,0.2,0.5\}$.
+How does exploration affect learning and training returns? Does
+$\varepsilon=0$ necessarily fail here -- why or why not? 
+
+\item \textbf{Learning rate:} compare $\alpha \in \{0.05,0.3,1\}$.
+Discuss learning speed and the final greedy policy under the fixed training
+budget. Explain how $\alpha$ controls the influence of a new observation.
+
+\end{enumerate}
+
+Evaluation occurs after every training episode. Each evaluation runs the
+frozen greedy policy once. The comparison plots show means across training
+seeds; the shaded region is one standard deviation across seeds, not a
+confidence interval.
+
+\ans{}
+\end{enumerate}
+Submit your completed source code and the requested plots and discussion.
+You do not need to submit animations or write any plotting code.
+\end{exercise}
+
 \end{document}
